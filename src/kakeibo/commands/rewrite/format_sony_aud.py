@@ -26,6 +26,7 @@ def is_aud_transaction(header: str, body: list[str]) -> bool:
             "AUD定期",
             "ソニー銀行AUD定期",
             "ソニー銀行AUD預金",
+            "ソニー銀行AUD投資信託",
             "AUD",
         )
     )
@@ -96,28 +97,18 @@ def fmt(text: str) -> str:
 
         m = HEADER_RE.match(header)
 
-        if m:
-            date = m.group(1)
-            flag = m.group(2)
-
-            payee = classify_payee(txn)
-
-            if payee is not None:
-                if flag is None or flag == "":
-                    header = f"{date} {payee}"
-                else:
-                    header = f"{date} {flag} {payee}"
-
         if not m:
             out.extend(txn)
             txn = []
             return
 
-        payee = m.group(3)
-
         #
         # 状態更新
         #
+
+        date = m.group(1)
+        flag = m.group(2)
+        payee = m.group(3)
 
         m = START_RE.search(payee)
         if m:
@@ -127,11 +118,27 @@ def fmt(text: str) -> str:
         if m:
             state.rate = m.group(1)
 
+        classified_payee = classify_payee(txn)
+        if classified_payee is not None:
+            payee = classified_payee
+
         #
         # メタデータ付与対象
         #
 
         add_meta = is_aud_transaction(header, txn[1:]) and state.num is not None
+
+        if add_meta:
+            if payee is not None:
+                if flag is None or flag == "":
+                    header = f"{date} {payee}"
+                else:
+                    header = f"{date} {flag} {payee}"
+            else:
+                if flag is None or flag == "":
+                    header = f"{date}"
+                else:
+                    header = f"{date} {flag}"
 
         out.append(header)
 
