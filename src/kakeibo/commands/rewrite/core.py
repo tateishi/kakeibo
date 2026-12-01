@@ -59,7 +59,7 @@ def format(
     dst: Annotated[Path | None, typer.Argument()] = None,
 ):
     if dst is None:
-        dst = Path("/tmp")
+        dst = root
 
     for path in helper.iter_files(root, "*.ledger"):
         dst_parh = rel_path(path, dst, root)
@@ -72,7 +72,7 @@ def format_aud(
     dst: Annotated[Path | None, typer.Argument()] = None,
 ):
     if dst is None:
-        dst = Path("/tmp")
+        dst = root
 
     for path in helper.iter_files(root, "*.ledger"):
         dst_parh = rel_path(path, dst, root)
