@@ -6,6 +6,7 @@ import typer
 
 from kakeibo import helper
 
+from .format_date import fmt as fmt_date
 from .format_sony_aud import fmt as fmt_aud
 from .formatter import fmt
 
@@ -76,3 +77,16 @@ def format_aud(
     for path in helper.iter_files(root, "*.ledger"):
         dst_parh = rel_path(path, dst, root)
         format_file(path, dst_parh, fmt_aud)
+
+
+@rewrite_app.command()
+def format_date(
+    root: Path,
+    dst: Annotated[Path | None, typer.Argument()] = None,
+):
+    if dst is None:
+        dst = root
+
+    for path in helper.iter_files(root, "*.ledger"):
+        dst_parh = rel_path(path, dst, root)
+        format_file(path, dst_parh, fmt_date)
